@@ -61,7 +61,7 @@ machine. GitHub's runners have full internet access, so they do the scraping.
 
 1. Push to `bar371/dcc-daily`.
 2. **Settings → Pages → Source: GitHub Actions**.
-3. **Actions → publish → Run workflow**, tick **include_data**.
+3. **Actions → publish → Run workflow**, keep **include_data** checked (the default).
 
 That one run scrapes the wiki, builds the dataset, refuses to deploy if it
 looks wrong, and publishes to `https://bar371.github.io/dcc-daily/`. Takes
@@ -72,12 +72,10 @@ rather than from the repo, so `entries.json` is generated at build time and
 discarded. Roughly 150 passages of someone else's copyrighted prose stay out
 of your git history, which is where you want them.
 
-Leave **include_data** unticked and you get the shell on placeholder data —
-safe to have public, and a sensible way to check the layout before deciding
-where the real thing should live.
+Uncheck **include_data** to test and assemble a demo on the runner. This skips the wiki scrape and all Pages steps, leaving the live site unchanged.
 
-The run also attaches `entries.json` and the parse report as a downloadable
-artifact, so you can review the data without deploying it anywhere. Worth
+A real-data run also attaches `entries.json` and the parse report as a downloadable
+artifact, so you can review the data after the build. Worth
 doing on the first run: download it, read the report, check the tiers.
 
 ### The gate
