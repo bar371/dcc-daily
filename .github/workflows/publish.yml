@@ -11,17 +11,15 @@ on:
   workflow_dispatch:
     inputs:
       include_data:
-        description: "Ship real wiki data? A Pages site is PUBLIC - see docs/deploy.md"
+        description: "Publish real wiki data to public Pages (uncheck for a demo build only)"
         type: boolean
-        default: false
+        default: true
       min_entries:
         description: "Abort if the scrape yields fewer than this many entries"
         type: string
         default: "60"
   schedule:
     # Monthly refresh - always ships real data (see INCLUDE_DATA below).
-    # A manual run still defaults include_data to off, for testing a deploy
-    # without hitting the live wiki.
     - cron: "0 4 1 * *"
 
 permissions:
@@ -40,10 +38,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     env:
-      # inputs.include_data only exists on a manual workflow_dispatch run
-      # (where it defaults to false); a scheduled run has no inputs at all,
-      # so it must opt in here instead or every monthly refresh silently
-      # reverts the live site to placeholder demo data.
+      # Scheduled refreshes have no manual inputs. Demo runs must skip Pages.
       INCLUDE_DATA: ${{ github.event_name == 'schedule' || inputs.include_data == true }}
     steps:
       - uses: actions/checkout@v4
@@ -126,13 +121,11 @@ jobs:
           mkdir -p _site
           cp -r web/* _site/
           rm -f _site/test_picker.js
-          if [ "${{ env.INCLUDE_DATA }}" = "true" ] && [ -f data/entries.json ]; then
+          if [ "$INCLUDE_DATA" = "true" ]; then
+            test -s data/entries.json
             cp data/entries.json _site/entries.json
-            echo "### Deployed with real data" >> $GITHUB_STEP_SUMMARY
-            echo "This Pages site is public. See docs/deploy.md." >> $GITHUB_STEP_SUMMARY
           else
-            echo "### Deployed with placeholder data" >> $GITHUB_STEP_SUMMARY
-            echo "Re-run with \`include_data\` ticked to ship the real dataset." >> $GITHUB_STEP_SUMMARY
+            echo "Demo build only. The live site is unchanged." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Fandom 404s card art requested from another site, which only a real
@@ -157,8 +150,11 @@ jobs:
           retention-days: 7
 
       - uses: actions/configure-pages@v5
+        if: env.INCLUDE_DATA == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: env.INCLUDE_DATA == 'true'
         with:
           path: _site
       - id: deploy
+        if: env.INCLUDE_DATA == 'true'
         uses: actions/deploy-pages@v4
