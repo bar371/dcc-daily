@@ -30,7 +30,7 @@ Screen" (Safari on iOS, Chrome on Android).
 | 3. **Web app (PWA)** | **Built and deployed**, picker tested, live with real data. |
 | 4. Notifications | See `docs/deploy.md` — the web has no local scheduler |
 | 5. Deploy | **Live** on GitHub Pages, public, with real data. |
-| 6. Refresh automation | **Done.** Workflow runs monthly and ships real data automatically. A manual **Actions → publish → Run workflow** still defaults to placeholder data unless `include_data` is ticked (handy for testing a deploy without hitting the live wiki). |
+| 6. Refresh automation | **Done.** Workflow runs monthly and ships real data automatically. Manual runs default to real data. Uncheck `include_data` for a demo build that skips deployment. |
 
 The web app replaced the Flutter plan. Same install-to-home-screen result on
 both phones, no app stores, no $99/yr Apple fee, one codebase. The only thing
@@ -38,7 +38,7 @@ it gives up is locally scheduled notifications.
 
 ## Refreshing the data
 
-**Actions → publish → Run workflow**, tick **include_data**. The runner
+**Actions → publish → Run workflow**, keep **include_data** checked (the default). The runner
 scrapes the wiki, validates the result, and deploys. Details and other hosts
 in [`docs/deploy.md`](docs/deploy.md).
 
